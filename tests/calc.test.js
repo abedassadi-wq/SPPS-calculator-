@@ -352,3 +352,11 @@ test('semaglutide-type building blocks', () => {
   assert.equal(C.parseSequence('[PEG2]').invalid.length, 0);
   assert.equal(C.parseSequence('[Fmoc-Glu-OtBu]').invalid.length, 0);
 });
+
+test('bracketed display codes resolve', () => {
+  // the human-readable code (not only the key/alias) resolves in brackets
+  assert.equal(C.parseSequence('[Sema side chain]').invalid.length, 0);
+  assert.equal(C.parseSequence('[C18-diacid(OtBu)]').invalid.length, 0);
+  assert.equal(C.parseSequence('[7-MeTrp]').residues[0].code, '7-MeTrp');
+  assert.equal(C.parseSequence('[Glu-OtBu]').residues[0].code, 'Glu-OtBu');
+});

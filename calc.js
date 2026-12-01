@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const APP_VERSION = '10.4';
+  const APP_VERSION = '10.5';
 
   // Average masses (g/mol)
   const H2O = 18.0153;
@@ -152,7 +152,7 @@
   // Case-insensitive lookup for bracket contents: non-natural keys and aliases, plus three-letter standard codes.
   const BRACKET_INDEX = {};
   Object.keys(NONSTD).forEach(key => {
-    [key].concat(NONSTD[key].aliases || []).forEach(name => { BRACKET_INDEX[name.toLowerCase()] = NONSTD[key]; });
+    [key, NONSTD[key].code].concat(NONSTD[key].aliases || []).forEach(name => { BRACKET_INDEX[name.toLowerCase()] = NONSTD[key]; });
   });
   Object.keys(RESIDUES).forEach(ch => { BRACKET_INDEX[RESIDUES[ch].code.toLowerCase()] = RESIDUES[ch]; });
 

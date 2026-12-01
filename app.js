@@ -876,7 +876,8 @@
       lastPlan.reagentTotals.forEach(r => { if (Number.isFinite(r.mL)) add(r.name, r.mL, 'mL'); else add(r.name, r.grams, 'g'); });
       add(t('matDMF'), lastPlan.totalDMF, 'mL');
       add(t('matPiperidine'), lastPlan.piperidine, 'mL');
-      Object.keys(lastPlan.finalWashes.byName).forEach(name => add(name, lastPlan.finalWashes.byName[name], 'mL'));
+      // Final-wash DMF is still DMF: merge it into the DMF total row.
+      Object.keys(lastPlan.finalWashes.byName).forEach(name => add(name === 'DMF' ? t('matDMF') : name, lastPlan.finalWashes.byName[name], 'mL'));
     }
     if (lastCleavage) {
       lastCleavage.components.forEach(c => add(c.name, c.amount, c.unit));
