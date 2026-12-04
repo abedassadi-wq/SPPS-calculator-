@@ -241,3 +241,19 @@ h3 { letter-spacing: .005em; }
   .card.collapsed .card-body { display: block !important; }
   .card { box-shadow: none; }
 }
+
+/* v10.7 — import row, building-block search, chemistry warnings */
+.import-row { display: flex; gap: 8px; }
+.import-row input { flex: 1; min-width: 0; border: 1px solid #bfccda; border-radius: 10px; padding: 11px; font: inherit; font-size: 15px; }
+.import-row button { flex: none; border: 1px solid #182235; background: #182235; color: #fff; border-radius: 10px; padding: 0 16px; font: inherit; font-weight: 750; cursor: pointer; }
+#bbSearch { width: 100%; border: 1px solid #bfccda; border-radius: 10px; padding: 10px; font: inherit; font-size: 15px; margin-bottom: 8px; }
+#bbResults:empty { display: none; }
+#bbResults button { font-weight: 650; }
+#bbResults button small { color: #66778b; font-weight: 600; font-size: 11px; }
+.warnbox { border: 1px solid #f0d9a8; background: #fffaf0; border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+.warnbox-title { font-size: 12px; font-weight: 800; letter-spacing: .02em; text-transform: uppercase; color: #9a6a12; margin-bottom: 8px; }
+.warn { display: flex; gap: 8px; font-size: 13px; line-height: 1.5; color: #4a4133; padding: 4px 0; }
+.warn + .warn { border-top: 1px solid #f2e6cc; }
+.warn-ic { flex: none; }
+.warn-warn .warn-ic { color: #c9820a; }
+.warn-info .warn-ic { color: #3b7bd1; }

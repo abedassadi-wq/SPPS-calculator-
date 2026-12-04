@@ -9,7 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  const APP_VERSION = '10.6';
+  const APP_VERSION = '10.7';
 
   // Average masses (g/mol)
   const H2O = 18.0153;
@@ -128,17 +128,17 @@
   /* Non-natural residues, written in brackets in a sequence, e.g. "H[Aib]EGT". Masses are in-chain
    * residue masses; pg is the side-chain protecting group of the usual Fmoc building block. */
   const NONSTD = {
-    'Pen':           { code: 'Pen', mass: 131.1961, pg: 'Trt' },
-    'Sar':           { code: 'Sar', mass: 71.0779 },
-    '3Pal':          { code: '3-Pal', mass: 148.1619, aliases: ['3-Pal', 'Pal'] },                // 3-(3-pyridyl)alanine
-    '2Nal':          { code: '2-Nal', mass: 197.2325, aliases: ['2-Nal', 'Nal'] },                // 3-(2-naphthyl)alanine
+    'Pen':           { code: 'Pen', desc: 'penicillamine', mass: 131.1961, pg: 'Trt' },
+    'Sar':           { code: 'Sar', desc: 'sarcosine', mass: 71.0779 },
+    '3Pal':          { code: '3-Pal', desc: 'pyridyl pyridylalanine', mass: 148.1619, aliases: ['3-Pal', 'Pal'] },                // 3-(3-pyridyl)alanine
+    '2Nal':          { code: '2-Nal', desc: 'naphthyl naphthylalanine', mass: 197.2325, aliases: ['2-Nal', 'Nal'] },                // 3-(2-naphthyl)alanine
     'Thp':           { code: 'Thp', mass: 127.1427, bb: 'Fmoc-Thp-OH',
                        aliases: ['Thpgly', 'Thp-Gly', 'ThpGly', 'Api'] },                         // 4-amino-tetrahydro-2H-pyran-4-carboxylic acid
-    '7MeTrp':        { code: '7-MeTrp', mass: 200.2256, aliases: ['7-MeTrp', '7-Me-Trp'] },       // 7-methyltryptophan, unprotected indole
+    '7MeTrp':        { code: '7-MeTrp', desc: 'methyltryptophan', mass: 200.2256, aliases: ['7-MeTrp', '7-Me-Trp'] },       // 7-methyltryptophan, unprotected indole
     'Lys(Ac)':       { code: 'Lys(Ac)', mass: 170.2090, bb: 'Fmoc-Lys(Ac)-OH' },                  // N6-acetyl-lysine (acetyl is permanent, not a protecting group)
     'Tyr(2-Boc-ea)': { code: 'Tyr(2-ea)', mass: 206.2411, pg: 'Boc', bb: 'Fmoc-Tyr(2-Boc-ea)-OH',
                        aliases: ['Tyr(ea)', 'Tyr(2-ea)'] },                                        // O-(2-aminoethyl)tyrosine, Boc on the amine
-    'AEEA':          { code: 'AEEA', mass: 145.1580, bb: 'Fmoc-AEEA-OH',
+    'AEEA':          { code: 'AEEA', desc: 'peg spacer linker', mass: 145.1580, bb: 'Fmoc-AEEA-OH',
                        aliases: ['Fmoc-AEEA', 'PEG2', 'Ebes', 'AEEA-OH'] },                        // 8-amino-3,6-dioxaoctanoic acid (PEG2 spacer), CAS 166108-71-0
     'Lys(ivDde)':    { code: 'Lys(ivDde)', mass: 128.1723, pgMass: 206.2920, bb: 'Fmoc-Lys(ivDde)-OH' }, // CAS 204777-78-6
     'Glu-OtBu':      { code: 'Glu-OtBu', mass: 129.1140, pg: 'OtBu', bb: 'Fmoc-Glu-OtBu',
@@ -146,7 +146,25 @@
     'C18diacidOtBu': { code: 'C18-diacid(OtBu)', mass: 296.4510, pgMass: 56.1063, bbMW: 370.57, bb: 'Octadecanedioic acid mono-tBu',
                        aliases: ['C18 diacid', 'Octadecanedioic mono-tBu', 'Boc-C16-COOH'] },      // octadecanedioic acid mono-tert-butyl ester, CAS 843666-40-0
     'SemaSideChain': { code: 'Sema side chain', mass: 715.8700, pgMass: 112.2126, bbMW: 846.10, bb: 'Semaglutide side chain (AEEA-AEEA-gGlu-C18)',
-                       aliases: ['Semaglutide side chain', 'Sema-side-chain'] }                    // tBuO-Ste-Glu(AEEA-AEEA-OH)-OtBu, CAS 1118767-16-0
+                       aliases: ['Semaglutide side chain', 'Sema-side-chain'] },                   // tBuO-Ste-Glu(AEEA-AEEA-OH)-OtBu, CAS 1118767-16-0
+    'Aib':           { code: 'Aib', desc: 'aminoisobutyric', mass: 85.1057 },                                                // 2-aminoisobutyric acid
+    'Abu':           { code: 'Abu', desc: 'aminobutyric', mass: 85.1057, aliases: ['2-Abu'] },                            // 2-aminobutyric acid
+    'Nle':           { code: 'Nle', desc: 'norleucine', mass: 113.1597 },                                               // norleucine
+    'Nva':           { code: 'Nva', desc: 'norvaline', mass: 99.1327 },                                                // norvaline
+    'Orn':           { code: 'Orn', desc: 'ornithine', mass: 114.1477, pg: 'Boc' },                                    // ornithine
+    'Dab':           { code: 'Dab', desc: 'diaminobutyric', mass: 100.1207, pg: 'Boc', aliases: ['Dbu'] },                  // 2,4-diaminobutyric acid
+    'Dap':           { code: 'Dap', desc: 'diaminopropionic', mass: 86.0937, pg: 'Boc', aliases: ['Dpr'] },                   // 2,3-diaminopropionic acid
+    'Cit':           { code: 'Cit', desc: 'citrulline', mass: 157.1727 },                                               // citrulline
+    'Hyp':           { code: 'Hyp', desc: 'hydroxyproline', mass: 113.1157, pg: 'tBu' },                                    // 4-hydroxyproline
+    'hSer':          { code: 'hSer', desc: 'homoserine', mass: 101.1047, pg: 'tBu', aliases: ['Hse'] },                 // homoserine
+    'Pip':           { code: 'Pip', desc: 'pipecolic', mass: 111.1437, aliases: ['Pic', 'homoPro'] },                  // pipecolic acid
+    'Cha':           { code: 'Cha', desc: 'cyclohexyl cyclohexylalanine', mass: 153.2247 },                                               // 3-cyclohexylalanine
+    '1Nal':          { code: '1-Nal', desc: 'naphthyl naphthylalanine', mass: 197.2367, aliases: ['1-Nal'] },                         // 3-(1-naphthyl)alanine
+    'hPhe':          { code: 'hPhe', desc: 'homophenylalanine phenyl', mass: 161.2037, aliases: ['Hph', 'homoPhe'] },                 // homophenylalanine
+    'Phe(4F)':       { code: 'Phe(4-F)', desc: 'fluoro fluorophenylalanine', mass: 165.1667, aliases: ['Phe(4-F)', '4-F-Phe'] },        // 4-fluorophenylalanine
+    'Phe(4Cl)':      { code: 'Phe(4-Cl)', desc: 'chloro chlorophenylalanine', mass: 181.6187, aliases: ['Phe(4-Cl)', '4-Cl-Phe'] },     // 4-chlorophenylalanine
+    'Tic':           { code: 'Tic', desc: 'tetrahydroisoquinoline', mass: 159.1877 },                                               // tetrahydroisoquinoline-3-carboxylic acid
+    'Bip':           { code: 'Bip', desc: 'biphenyl biphenylalanine', mass: 223.2747, aliases: ['Bph'] }                              // 4,4'-biphenylalanine
   };
 
   // Case-insensitive lookup for bracket contents: non-natural keys and aliases, plus three-letter standard codes.
@@ -554,11 +572,110 @@
     return { price: entry.price, priceUnit: pu, qty: mL, cost: mL * perML };
   }
 
+  /* A searchable catalogue of all building blocks (standard + non-natural), for the picker.
+   * Each: { token (what to insert in the sequence), name (Fmoc-...-OH), code, mw, kind }. */
+  function buildingBlockList() {
+    const out = [];
+    Object.keys(RESIDUES).forEach(ch => {
+      const bb = buildingBlock(ch);
+      out.push({ token: ch, name: bb.name, code: RESIDUES[ch].code, mw: bb.mw, kind: 'standard', keywords: ch + ' ' + RESIDUES[ch].code });
+    });
+    Object.keys(NONSTD).forEach(key => {
+      const bb = buildingBlock(key);
+      const d = NONSTD[key];
+      out.push({ token: '[' + key + ']', name: bb.name, code: d.code, mw: bb.mw, kind: 'non-natural',
+        keywords: [key, d.code].concat(d.aliases || [], d.desc ? [d.desc] : []).join(' ') });
+    });
+    return out;
+  }
+
+  /* Chemistry warnings from the sequence (and whether the cleavage cocktail has a scavenger).
+   * residues: parsed residues (N→C). Returns [{ level:'warn'|'info', text }]. */
+  function chemWarnings(residues, opts) {
+    const o = opts || {};
+    const warn = [];
+    const codes = (residues || []).map(r => r.code);
+    const has = c => codes.indexOf(c) >= 0;
+    const count = c => codes.filter(x => x === c).length;
+    const sideReactive = has('Met') || has('Trp') || has('Cys') || has('Arg');
+
+    if (has('Met')) warn.push({ level: 'warn', text: 'Methionine is oxidation-prone — include a scavenger (thioanisole/EDT) and consider degassed cleavage.' });
+    if (has('Trp')) warn.push({ level: 'warn', text: 'Tryptophan needs cation scavengers at cleavage (TIS/EDT/thioanisole); Boc-protected Trp is recommended.' });
+    const nCys = count('Cys');
+    if (nCys === 1) warn.push({ level: 'info', text: 'A free cysteine is present — use EDT/TIS at cleavage to limit oxidation.' });
+    if (nCys >= 2) warn.push({ level: 'info', text: nCys + ' cysteines — plan disulfide/cyclization; the Cyclization step estimates iodine and solvents.' });
+
+    // Aspartimide risk: Asp followed by a small/poor residue.
+    const risky = { Gly: 1, Asn: 1, Ser: 1, Thr: 1, Asp: 1, Cys: 1, Arg: 1, Ala: 1 };
+    for (let i = 0; i < codes.length - 1; i++) {
+      if (codes[i] === 'Asp' && risky[codes[i + 1]]) {
+        warn.push({ level: 'warn', text: 'Aspartimide risk at Asp-' + codes[i + 1] + ' — add 0.1 M HOBt/Oxyma to the piperidine, or use Dmb/Hmb backbone protection.' });
+        break;
+      }
+    }
+    if (codes[0] === 'Gln') warn.push({ level: 'info', text: 'N-terminal Gln can cyclise to pyroglutamate — consider Boc-Gln(Trt) or late introduction.' });
+    if (codes[0] === 'Cys' || codes[codes.length - 1] === 'Cys') warn.push({ level: 'info', text: 'Terminal cysteine — watch for racemisation/oxidation during handling.' });
+    if (has('His')) warn.push({ level: 'info', text: 'Histidine is prone to racemisation on coupling — use mild activation (e.g. Oxyma/DIC) and avoid strong bases.' });
+    if (codes.length >= 25) warn.push({ level: 'warn', text: 'Long sequence (' + codes.length + ' residues) — watch for aggregation; consider pseudoproline dipeptides or backbone protection.' });
+    if (sideReactive && o.hasScavenger === false) warn.push({ level: 'warn', text: 'The cleavage cocktail has no scavenger, but the sequence has residues (Met/Trp/Cys/Arg) that need one.' });
+    return warn;
+  }
+
+  /* Import a sequence written in three-letter code (e.g. "H-Ala-Gly-Lys-OH", "Ala Gly Lys")
+   * or HELM (e.g. "PEPTIDE1{A.G.[Aib].K}$$$$"). Returns { sequence, unknown:[...] } in this
+   * app's one-letter / [bracket] notation. */
+  const THREE_TO_ONE = {};
+  Object.keys(RESIDUES).forEach(ch => { THREE_TO_ONE[RESIDUES[ch].code.toLowerCase()] = ch; });
+  const TERMINI = { h: 1, oh: 1, ac: 1, nh2: 1, 'nh-2': 1, boc: 1, fmoc: 1, '': 1 };
+  function tokenToNotation(tok, unknown) {
+    let t = String(tok).trim();
+    if (!t) return '';
+    // bracketed monomer (HELM non-natural) → keep as [name]
+    const br = t.match(/^\[(.+)\]$/);
+    if (br) { const inner = br[1]; return parseSequence('[' + inner + ']', null).invalid.length ? (unknown.push(inner), '[' + inner + ']') : '[' + inner + ']'; }
+    // single one-letter already
+    if (/^[A-Za-z]$/.test(t)) return t;
+    // three-letter, optional D- prefix
+    let d = false;
+    if (/^d-/i.test(t)) { d = true; t = t.slice(2); }
+    const one = THREE_TO_ONE[t.toLowerCase()];
+    if (one) return d && one.toUpperCase() !== 'G' ? one.toLowerCase() : one;
+    // non-natural by code/alias
+    if (!parseSequence('[' + t + ']', null).invalid.length) return '[' + (d ? 'D-' : '') + t + ']';
+    unknown.push(t);
+    return '[' + t + ']';
+  }
+  function importSequence(text) {
+    const raw = String(text || '').trim();
+    const unknown = [];
+    if (!raw) return { sequence: '', unknown };
+    const helm = raw.match(/\{([^}]*)\}/);
+    let tokens;
+    if (helm && /peptide|\{/i.test(raw)) {
+      tokens = helm[1].split('.').map(x => x.trim()).filter(Boolean);
+    } else if (/[\s\-.]/.test(raw) && /[A-Za-z]{2,}/.test(raw)) {
+      const parts = raw.split(/[\s\-.]+/).map(x => x.trim()).filter(Boolean)
+        .filter(x => !TERMINI[x.toLowerCase()]);  // drop H-, -OH, Ac-, -NH2 markers
+      // A lone "D"/"L" is a stereo prefix for the next residue (the '-' was the separator).
+      tokens = [];
+      for (let i = 0; i < parts.length; i++) {
+        if (/^[dl]$/i.test(parts[i]) && i + 1 < parts.length) { tokens.push(parts[i] + '-' + parts[i + 1]); i++; }
+        else tokens.push(parts[i]);
+      }
+    } else {
+      // already one-letter / bracket notation
+      return { sequence: raw.replace(/\s+/g, ''), unknown };
+    }
+    const seq = tokens.map(tk => tokenToNotation(tk, unknown)).join('');
+    return { sequence: seq, unknown };
+  }
+
   return {
     APP_VERSION, RESINS, RESIDUES, NONSTD, PG, REAGENTS, COUPLING_SYSTEMS, SCAVENGERS, ANTISOLVENTS, DENSITY,
     constants: { H2O, NH3, HCL, FMOC, ACETYL },
     massBalance, formatNumber, decimalsFor, customIndex, parseSequence, sequenceMW, buildingBlock, reagentAmount, couplingPlan, cleavagePlan,
     acetylationPlan, cyclizationPlan, purificationPlan, CYCLIZATION_SOLVENTS, FINAL_WASH_SOLVENTS,
-    normalizeMaterial, normalizePriceUnit, densityOf, parsePrices, materialCost
+    normalizeMaterial, normalizePriceUnit, densityOf, parsePrices, materialCost,
+    buildingBlockList, chemWarnings, importSequence
   };
 });

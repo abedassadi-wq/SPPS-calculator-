@@ -42,6 +42,9 @@ Average residue masses. Side-chain protection: Ser/Thr/Tyr(tBu), Asp/Glu(OtBu), 
 
 ### Sequence notation
 
+Paste a **three-letter** sequence (e.g. `H-Ala-Gly-Lys-OH`) or **HELM** (`PEPTIDE1{A.G.[Aib].K}$$$$`) into the import box to convert it. A searchable building-block catalogue (name, code or MW) inserts residues, and chemistry notes flag oxidation-prone residues, aspartimide risk, free cysteines and more. The materials summary exports to CSV.
+
+
 - One-letter codes, N → C. Spaces, digits, dashes and dots are ignored.
 - **Lowercase letter = D-amino acid** (same mass; the building block becomes Fmoc-D-…-OH).
 - **Non-natural residues in square brackets**, case-insensitive, optional `D-` prefix: `H[3Pal]E[Tyr(2-Boc-ea)][D-2Nal]G`.

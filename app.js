@@ -58,6 +58,8 @@
   let lastAcetyl = null;
   let lastCyc = null;
   let lastPurif = null;
+  let lastSummaryList = [];
+  let bbList = null;
   let prices = null;       // parsed price list
 
   /* ---------- storage (never required for the page to work) ---------- */
@@ -345,6 +347,7 @@
     updateCyclization();
     updatePurification();
     updateSummary();
+    updateWarnings();
     persist();
   }
 
@@ -856,6 +859,80 @@
     ]);
   }
 
+  /* ---------- chemistry warnings ---------- */
+  function updateWarnings() {
+    const box = get('chemWarnings');
+    if (!lastSeq || !lastSeq.residues.length) { box.hidden = true; box.textContent = ''; return; }
+    const comps = (typeof cocktailComponents === 'function') ? cocktailComponents() : [];
+    const hasScav = comps.some(c => c.pct > 0 && !/^tfa$/i.test(c.name));
+    const warnings = C.chemWarnings(lastSeq.residues, { hasScavenger: hasScav });
+    if (!warnings.length) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="warnbox-title">' + esc(t('warnTitle')) + '</div>'
+      + warnings.map(w => '<div class="warn warn-' + w.level + '"><span class="warn-ic">' + (w.level === 'warn' ? '⚠' : 'ℹ') + '</span>' + esc(w.text) + '</div>').join('');
+  }
+
+  /* ---------- building-block search ---------- */
+  function renderBBResults(q) {
+    const box = get('bbResults');
+    box.textContent = '';
+    const query = String(q || '').trim().toLowerCase();
+    if (!query) return;
+    if (!bbList) bbList = C.buildingBlockList();
+    const num = query.replace(/[^\d.]/g, '');
+    const hits = bbList.filter(b => {
+      if (b.name.toLowerCase().indexOf(query) >= 0) return true;
+      if (b.keywords.toLowerCase().indexOf(query) >= 0) return true;
+      if (num.length >= 2 && String(Math.round(b.mw)).indexOf(num.split('.')[0]) >= 0) return true;
+      return false;
+    }).slice(0, 24);
+    hits.forEach(b => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.innerHTML = esc(b.name) + ' <small>' + C.formatNumber(b.mw, 2) + '</small>';
+      btn.title = b.name + ' — ' + C.formatNumber(b.mw, 2) + ' g/mol';
+      btn.addEventListener('click', () => { insertResidue(b.token); });
+      box.appendChild(btn);
+    });
+    if (!hits.length) { const e = document.createElement('div'); e.className = 'hint'; e.textContent = t('bbNoHits'); box.appendChild(e); }
+  }
+
+  /* ---------- three-letter / HELM import ---------- */
+  function onImport() {
+    const text = get('importSeq').value;
+    const res = C.importSequence(text);
+    const msg = get('importMsg');
+    if (!res.sequence) { msg.style.color = '#a42121'; msg.textContent = t('importEmpty'); return; }
+    get('sequence').value = res.sequence;
+    seqCursorTouched = false;
+    calculate();
+    if (res.unknown && res.unknown.length) { msg.style.color = '#a42121'; msg.textContent = t('importUnknown', { list: res.unknown.join(', ') }); }
+    else { msg.style.color = ''; msg.textContent = t('importOk', { seq: res.sequence }); }
+  }
+
+  /* ---------- materials CSV export ---------- */
+  function exportSummaryCsv() {
+    if (!lastSummaryList.length) return;
+    const escCsv = v => { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const cur = prices && prices.currency ? prices.currency : '';
+    const header = prices ? ['material', 'amount', 'unit', 'unit_price', 'price_unit', 'cost' + (cur ? '_' + cur : '')] : ['material', 'amount', 'unit'];
+    const rows = [header];
+    let totalCost = 0;
+    lastSummaryList.forEach(m => {
+      if (prices) {
+        const c = C.materialCost(m, prices);
+        if (c && Number.isFinite(c.cost)) { totalCost += c.cost; rows.push([m.name, m.value.toFixed(2), m.unit, c.price, c.priceUnit, c.cost.toFixed(2)]); }
+        else rows.push([m.name, m.value.toFixed(2), m.unit, '', '', '']);
+      } else {
+        rows.push([m.name, m.value.toFixed(2), m.unit]);
+      }
+    });
+    if (prices) rows.push(['Total cost', '', '', '', '', totalCost.toFixed(2)]);
+    const csv = rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n';
+    const stamp = new Date().toISOString().slice(0, 10);
+    downloadFile('SPPS-materials-' + stamp + '.csv', csv, 'text/csv');
+  }
+
   /* ---------- materials summary ---------- */
   function updateSummary() {
     const tbl = get('summaryTable');
@@ -899,6 +976,7 @@
       add('Acetonitrile', lastPurif.acnVolume, 'mL');
     }
     const list = order.map(k => mats[k]).sort((a, b) => a.name.localeCompare(b.name));
+    lastSummaryList = list;
     empty.hidden = list.length > 0 || !!(lastPlan && lastPlan.couplings > 0);
     if (!list.length) { tbl.innerHTML = ''; return; }
 
@@ -1069,6 +1147,10 @@
   get('projectFile').addEventListener('change', onProjectFile);
   get('deleteProject').addEventListener('click', deleteProject);
   get('applySeq').addEventListener('click', applySequenceMW);
+  get('importBtn').addEventListener('click', onImport);
+  get('importSeq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onImport(); } });
+  get('bbSearch').addEventListener('input', e => renderBBResults(e.target.value));
+  get('exportSummary').addEventListener('click', exportSummaryCsv);
   ['click', 'keyup', 'select'].forEach(ev => get('sequence').addEventListener(ev, () => { seqCursorTouched = true; }));
   get('padBack').addEventListener('click', deleteLastResidue);
   get('padClear').addEventListener('click', () => { get('sequence').value = ''; seqCursorTouched = false; calculate(); });
