@@ -1,6 +1,6 @@
 # SPPS Resin Calculator
 
-Offline web app (PWA) for solid-phase peptide synthesis planning. No account, no server: everything runs in the browser and works offline once loaded.
+Offline web app (PWA) for solid-phase peptide synthesis planning. A sticky step nav jumps between the nine stages; each card collapses, with a collapse-all toggle and back-to-top. No account, no server: everything runs in the browser and works offline once loaded.
 
 ## What it calculates
 

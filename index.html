@@ -17,7 +17,14 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main class="wrap">
+<header class="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">SPPS</span><span class="brand-text">Resin Calculator</span></a>
+    <nav class="stepnav" id="stepnav" aria-label="Steps"></nav>
+    <button type="button" class="toggle-all" id="toggleAll" aria-label="Collapse or expand all steps">⇕</button>
+  </div>
+</header>
+<main class="wrap" id="top">
   <datalist id="volDL"><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option></datalist>
   <datalist id="washDL"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option><option value="12"></option><option value="15"></option></datalist>
   <datalist id="swellDL"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>
@@ -418,9 +425,11 @@
 
   <div class="version" id="version"></div>
 </main>
+<button type="button" class="to-top" id="toTop" aria-label="Back to top">↑</button>
 <script src="./calc.js"></script>
 <script src="./i18n.js"></script>
 <script src="./app.js"></script>
+<script src="./nav.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
