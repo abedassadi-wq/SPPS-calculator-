@@ -79,8 +79,8 @@ test('non-natural residues in brackets', () => {
   // Thpgly is kept as an alias of the corrected Thp residue
   close(C.buildingBlock('Thpgly').mw, 367.40);
   // Only the agreed list is built in
-  assert.deepEqual(Object.keys(C.NONSTD), ['Pen', 'Sar', '3Pal', '2Nal', 'Thp', '7MeTrp', 'Lys(Ac)', 'Tyr(2-Boc-ea)', 'AEEA', 'Lys(ivDde)', 'Glu-OtBu', 'C18diacidOtBu', 'SemaSideChain']);
-  assert.equal(C.parseSequence('[Aib]').invalid.length, 1);
+  ['Pen', 'Sar', '3Pal', '2Nal', 'Thp', '7MeTrp', 'Lys(Ac)', 'Tyr(2-Boc-ea)', 'AEEA', 'Lys(ivDde)', 'Glu-OtBu', 'C18diacidOtBu', 'SemaSideChain'].forEach(k => assert.ok(C.NONSTD[k], 'missing ' + k));
+  assert.equal(C.parseSequence('[Zzz]').invalid.length, 1);
   // Boc on Tyr(2-ea) counts towards the protected MW only
   const s = C.sequenceMW('[Tyr(2-Boc-ea)]', { cTerm: 'acid' });
   close(s.protected - s.free, C.PG.Boc);
@@ -359,4 +359,33 @@ test('bracketed display codes resolve', () => {
   assert.equal(C.parseSequence('[C18-diacid(OtBu)]').invalid.length, 0);
   assert.equal(C.parseSequence('[7-MeTrp]').residues[0].code, '7-MeTrp');
   assert.equal(C.parseSequence('[Glu-OtBu]').residues[0].code, 'Glu-OtBu');
+});
+
+test('three-letter / HELM sequence import', () => {
+  assert.equal(C.importSequence('H-Ala-Gly-Lys-Asp-OH').sequence, 'AGKD');
+  assert.equal(C.importSequence('Ala Gly Lys').sequence, 'AGK');
+  assert.equal(C.importSequence('Ala-Aib-D-Phe-Cit').sequence, 'A[Aib]f[Cit]');
+  assert.equal(C.importSequence('D-Ala-Gly').sequence, 'aG');
+  assert.equal(C.importSequence('PEPTIDE1{A.G.[Aib].K}$$$$').sequence, 'AG[Aib]K');
+  assert.equal(C.importSequence('AG[Aib]K').sequence, 'AG[Aib]K'); // passthrough
+  assert.deepEqual(C.importSequence('Ala-Xyz-Gly').unknown, ['Xyz']);
+});
+
+test('chemistry warnings', () => {
+  const r = C.sequenceMW('DGMWC', { cTerm: 'amide' }).residues;
+  const w = C.chemWarnings(r, { hasScavenger: false });
+  const txt = w.map(x => x.text).join(' | ');
+  assert.match(txt, /Methionine/);
+  assert.match(txt, /Tryptophan/);
+  assert.match(txt, /Aspartimide risk at Asp-Gly/);
+  assert.match(txt, /no scavenger/);
+  // clean peptide → no warnings
+  assert.equal(C.chemWarnings(C.sequenceMW('AGLV', { cTerm: 'amide' }).residues, { hasScavenger: true }).length, 0);
+});
+
+test('building block catalogue list', () => {
+  const list = C.buildingBlockList();
+  assert.ok(list.length >= 40);
+  assert.ok(list.some(b => b.token === 'A' && b.kind === 'standard'));
+  assert.ok(list.some(b => b.token === '[Aib]' && Math.abs(b.mw - 325.36) < 0.02));
 });

@@ -17,7 +17,14 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-<main class="wrap">
+<header class="appbar">
+  <div class="appbar-inner">
+    <a class="brand" href="#top"><span class="brand-mark">SPPS</span><span class="brand-text">Resin Calculator</span></a>
+    <nav class="stepnav" id="stepnav" aria-label="Steps"></nav>
+    <button type="button" class="toggle-all" id="toggleAll" aria-label="Collapse or expand all steps">⇕</button>
+  </div>
+</header>
+<main class="wrap" id="top">
   <datalist id="volDL"><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option></datalist>
   <datalist id="washDL"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option><option value="7"></option><option value="8"></option><option value="9"></option><option value="10"></option><option value="12"></option><option value="15"></option></datalist>
   <datalist id="swellDL"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>
@@ -88,11 +95,22 @@
           <label for="sequence" data-i18n="sequence">Sequence (one-letter code, N → C)</label>
           <textarea id="sequence" rows="2" spellcheck="false" autocomplete="off" placeholder="e.g. H[3Pal]EGTFTSDVSSYLEGQAAKEFIAWLVKGRG"></textarea>
         </div>
+        <div class="field span2 no-print">
+          <label for="importSeq" data-i18n="importSeq">Import three-letter or HELM sequence</label>
+          <div class="import-row">
+            <input id="importSeq" type="text" autocomplete="off" spellcheck="false" placeholder="H-Ala-Gly-Lys-OH  ·  PEPTIDE1{A.G.[Aib].K}$$$$">
+            <button type="button" id="importBtn" data-i18n="importBtn">Import</button>
+          </div>
+          <p class="hint" id="importMsg"></p>
+        </div>
         <div class="span2 no-print">
           <div class="pad-title" data-i18n="padStandard">Tap to add (inserted at the cursor)</div>
           <div class="aa-pad" id="aaPad"></div>
           <div class="pad-title" data-i18n="nonstdTitle">Non-natural amino acids</div>
           <div class="aa-pad" id="nonstdPad"></div>
+          <div class="pad-title" data-i18n="bbSearchTitle">Search building blocks (name, code or MW)</div>
+          <input id="bbSearch" type="search" autocomplete="off" placeholder="aib, naphthyl, 325…">
+          <div class="aa-pad" id="bbResults"></div>
           <div class="aa-pad pad-tools">
             <label class="check"><input type="checkbox" id="padD"> <span data-i18n="padD">D-isomer</span></label>
             <button type="button" id="padBack" data-i18n="padBack">⌫ Delete last</button>
@@ -121,6 +139,7 @@
         <div class="metric"><div class="label" data-i18n="seqFree">Unprotected MW</div><div class="value" id="seqFree">—</div></div>
       </div>
       <div id="seqError" class="error" role="alert" hidden></div>
+      <div id="chemWarnings" class="warnbox" hidden></div>
       <p class="hint" data-i18n="seqHint">Average masses. Side-chain protection: Ser/Thr/Tyr(tBu), Asp/Glu(OtBu), Lys/Trp(Boc), Asn/Gln/His/Cys(Trt), Arg(Pbf). The sequence is also used for the per-residue coupling table below.</p>
 
       <p class="hint" data-i18n="nonstdHint">Typing works too: one-letter codes, non-natural residues in square brackets. A lowercase letter or a D- prefix inside the brackets means the D-isomer. Example:</p>
@@ -408,6 +427,7 @@
       <a class="btn" id="downloadTemplate" href="./prices-template.csv" download="spps-prices-template.csv" data-i18n="downloadTemplate">Download price template</a>
       <button type="button" id="uploadPrices" class="primary" data-i18n="uploadPrices">Upload prices (CSV)</button>
       <button type="button" id="clearPrices" class="danger" data-i18n="clearPrices" hidden>Clear prices</button>
+      <button type="button" id="exportSummary" data-i18n="exportSummary">Download materials CSV</button>
     </div>
     <input type="file" id="priceFile" accept=".csv,text/csv" hidden>
     <p class="hint" id="priceStatus"></p>
@@ -418,9 +438,11 @@
 
   <div class="version" id="version"></div>
 </main>
+<button type="button" class="to-top" id="toTop" aria-label="Back to top">↑</button>
 <script src="./calc.js"></script>
 <script src="./i18n.js"></script>
 <script src="./app.js"></script>
+<script src="./nav.js"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

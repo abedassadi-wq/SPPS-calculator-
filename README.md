@@ -1,6 +1,6 @@
 # SPPS Resin Calculator
 
-Offline web app (PWA) for solid-phase peptide synthesis planning. No account, no server: everything runs in the browser and works offline once loaded.
+Offline web app (PWA) for solid-phase peptide synthesis planning. A sticky step nav jumps between the nine stages; each card collapses, with a collapse-all toggle and back-to-top. No account, no server: everything runs in the browser and works offline once loaded.
 
 ## What it calculates
 
@@ -41,6 +41,9 @@ The correction is the net mass change on attaching the peptide, relative to the 
 Average residue masses. Side-chain protection: Ser/Thr/Tyr(tBu), Asp/Glu(OtBu), Lys/Trp(Boc), Asn/Gln/His/Cys(Trt), Arg(Pbf). Fmoc-AA building-block MWs are derived from the same data (e.g. Fmoc-Arg(Pbf)-OH 648.78).
 
 ### Sequence notation
+
+Paste a **three-letter** sequence (e.g. `H-Ala-Gly-Lys-OH`) or **HELM** (`PEPTIDE1{A.G.[Aib].K}$$$$`) into the import box to convert it. A searchable building-block catalogue (name, code or MW) inserts residues, and chemistry notes flag oxidation-prone residues, aspartimide risk, free cysteines and more. The materials summary exports to CSV.
+
 
 - One-letter codes, N → C. Spaces, digits, dashes and dots are ignored.
 - **Lowercase letter = D-amino acid** (same mass; the building block becomes Fmoc-D-…-OH).
