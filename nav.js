@@ -81,16 +81,21 @@
   }
 
   // Scroll-spy: mark the chip of the section nearest the top as active.
+  let lastActiveId = null;
   function spy() {
     const barH = (document.querySelector('.appbar') || {}).offsetHeight || 56;
     let activeId = sections.length ? sections[0].id : null;
     for (const s of sections) {
       if (s.getBoundingClientRect().top - barH - 8 <= 0) activeId = s.id; else break;
     }
+    if (activeId === lastActiveId) return;   // only act when the active step actually changes
+    lastActiveId = activeId;
     Object.keys(chipById).forEach(id => chipById[id].classList.toggle('active', id === activeId));
-    if (activeId && chipById[activeId]) {
-      const c = chipById[activeId];
-      if (c.scrollIntoView) c.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // Centre the active chip within the nav by scrolling the nav ONLY (never the window).
+    const c = activeId && chipById[activeId];
+    if (c && nav && nav.scrollWidth > nav.clientWidth) {
+      const target = c.offsetLeft - (nav.clientWidth - c.offsetWidth) / 2;
+      nav.scrollLeft = Math.max(0, target);
     }
   }
   let ticking = false;
